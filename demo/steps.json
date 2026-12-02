@@ -1,0 +1,60 @@
+{
+  "offer": "offer-doc-summary",
+  "url": "http://localhost:8080/",
+  "steps": [
+    {
+      "name": "load",
+      "t": 1.23,
+      "caption": "MandatePay — HSK testnet 133"
+    },
+    {
+      "name": "balances",
+      "t": 5.78,
+      "caption": "Saldo live: tHSK + TEST USDT/USDC wallet agen"
+    },
+    {
+      "name": "offer",
+      "t": 7.8,
+      "caption": "Pilih offer — preview mandate EIP-712"
+    },
+    {
+      "name": "sign",
+      "t": 27.73,
+      "caption": "Sign mandate EIP-712 — createMandate on-chain"
+    },
+    {
+      "name": "pay",
+      "t": 38.87,
+      "caption": "Bayar — executePayment on-chain, receipt terbit"
+    },
+    {
+      "name": "mandates",
+      "t": 41.52,
+      "caption": "Mandate aktif + pemakaian vs cap harian"
+    },
+    {
+      "name": "receipts",
+      "t": 44.11,
+      "caption": "Receipt on-chain — verifikasi di explorer"
+    }
+  ],
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 404 (File not found)",
+    "console: Access to fetch at 'https://testnet.hsk.xyz/' from origin 'http://localhost:8080' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Access to fetch at 'https://testnet.hsk.xyz/' from origin 'http://localhost:8080' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Access to fetch at 'https://testnet.hsk.xyz/' from origin 'http://localhost:8080' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Access to fetch at 'https://testnet.hsk.xyz/' from origin 'http://localhost:8080' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Access to fetch at 'https://testnet.hsk.xyz/' from origin 'http://localhost:8080' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Access to fetch at 'https://testnet.hsk.xyz/' from origin 'http://localhost:8080' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Access to fetch at 'https://testnet.hsk.xyz/' from origin 'http://localhost:8080' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: Access to fetch at 'https://testnet.hsk.xyz/' from origin 'http://localhost:8080' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "console: Failed to load resource: net::ERR_FAILED"
+  ]
+}

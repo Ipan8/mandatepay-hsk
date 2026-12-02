@@ -1,0 +1,8 @@
+{
+  "network": "hsk-testnet",
+  "chainId": 133,
+  "rpc": "https://testnet.hsk.xyz",
+  "deployer": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453",
+  "MockUSDT": "0x80B416d32fD4A70161eeE887ac9bDAD43D93849b",
+  "MandatePay": "0x0a8401Acdf5c13c5255763D38472Fb9F9303E2d8"
+}

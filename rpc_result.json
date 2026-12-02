@@ -1,0 +1,31 @@
+{
+  "blockNumber": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": "0x22cef49"
+  },
+  "chainId": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": "0x85"
+  },
+  "balance": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": "0x14f581cf8d0ec29"
+  },
+  "txCount": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": "0xd"
+  },
+  "gasPrice": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": "0x3baa0c40"
+  },
+  "blockNumber_dec": 36499273,
+  "chainId_dec": 133,
+  "balance_tHSK": 0.09439099865483985,
+  "balance_wei": 94390998654839849
+}

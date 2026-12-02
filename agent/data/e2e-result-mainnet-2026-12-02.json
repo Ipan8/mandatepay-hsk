@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-02T08:15:50.771Z",
+  "chainId": 177,
+  "offerId": "offer-market-research",
+  "mandateId": "0xd0dcf7b29e2d4b0593a7aeeaee9693f96963a286b66b3ba37890ec44f5e05109",
+  "mandate": {
+    "payer": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453",
+    "payee": "0x000000000000000000000000000000000000cafe",
+    "token": "0xF1B50eD67A9e2CC94Ad3c477779E2d4cBfFf9029",
+    "maxPerTx": "10000000",
+    "dailyCap": "50000000",
+    "expiry": "7d-from-2026-12-02",
+    "nonce": "1",
+    "salt": "keccak256(hsk-agent-e2e-mainnet-2026-12-02)"
+  },
+  "createTx": "0x1c7f9e2e8fd1fe76bd4fa2fcead47b8ec98a8e9411b7c705a603cb7740c36776",
+  "approveTx": "0x3ae1a2b8839c5d2b0223ee0aeac3635a9261c44c5ab37478c6d72c6ebab77c5f",
+  "payTx": "0xb222c1d47e6e46cdd2a9845d1239ea1296cac8e511cb81104ddcf52072746a40",
+  "payBlock": "30926093",
+  "receiptId": "0x93b8ff93e627c40f3308bbb38f309f6695594257719820d5537682dc316208ef",
+  "receipt": {
+    "mandateId": "0xd0dcf7b29e2d4b0593a7aeeaee9693f96963a286b66b3ba37890ec44f5e05109",
+    "payer": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453",
+    "payee": "0x000000000000000000000000000000000000cafE",
+    "token": "0xF1B50eD67A9e2CC94Ad3c477779E2d4cBfFf9029",
+    "amount": "1000000",
+    "timestamp": "1796199321"
+  },
+  "explorerPayTx": "https://hsk.blockscout.com/tx/0xb222c1d47e6e46cdd2a9845d1239ea1296cac8e511cb81104ddcf52072746a40",
+  "balancesBefore": {
+    "hsk": "30547977596990577560",
+    "usdt": "1122350"
+  },
+  "balancesAfter": {
+    "hsk": "30258359749242100339",
+    "usdt": "122350"
+  }
+}

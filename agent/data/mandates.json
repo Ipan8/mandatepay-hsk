@@ -1,0 +1,58 @@
+[
+  {
+    "mandateId": "0x87b9e2ed08d9a772433513f5e98c0e88d0d02434b830eedc574adee4a5ed0a27",
+    "offerId": "offer-market-research",
+    "payer": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453",
+    "payee": "0x000000000000000000000000000000000000cafe",
+    "token": "0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a",
+    "maxPerTx": "10000000",
+    "dailyCap": "50000000",
+    "expiry": "1796789695",
+    "nonce": "2",
+    "salt": "0x296b124f9b4bc257d6e9fd7f04078578c9013d0931ad703ec2b25f77851fe9f9",
+    "createTx": "0xd64ce5fa6f84f3b266d29fafe81e3c14598c728b714213ac44f06c3141537c92",
+    "createdAt": "2026-12-02T04:15:10.041Z"
+  },
+  {
+    "mandateId": "0x5d542749ac7b9d54ab3c364b361ddf181083d4fdeca232d0bf761716bea13193",
+    "offerId": "offer-doc-summary",
+    "payer": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453",
+    "payee": "0x000000000000000000000000000000000000d0c1",
+    "token": "0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a",
+    "maxPerTx": "500000",
+    "dailyCap": "5000000",
+    "expiry": "1796789726",
+    "nonce": "3",
+    "salt": "0x9a78e39b731e45a0276f06928d836cbe600e8de2dd5388f12616e62b0cd16451",
+    "createTx": "0x7f0b2ec3025d5d6619e0a28830ce441d21a61386d9b2fe6aa82dde033769f626",
+    "createdAt": "2026-12-02T04:15:30.030Z"
+  },
+  {
+    "mandateId": "0x0c8a0d537b340fdf0cb5cddc34c05a94a53c8d55806b7b7916dfee8dd0514ffe",
+    "offerId": "offer-price-monitor",
+    "payer": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453",
+    "payee": "0x0000000000000000000000000000000000009a11",
+    "token": "0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a",
+    "maxPerTx": "2000000",
+    "dailyCap": "5000000",
+    "expiry": "1796789909",
+    "nonce": "4",
+    "salt": "0xaf811aebd86d7dbcb157c2e4c0502b588e359c110e25651d88e3a29d1b469fd0",
+    "createTx": "0x24fb0dce6c06d36d7600107915f35efefc39b7da9b004282f5a2ad37b4d9448c",
+    "createdAt": "2026-12-02T04:18:34.123Z"
+  },
+  {
+    "mandateId": "0xe192359132e1e3eb95a82edc4e3621cd0d4f15626139445a18544def85b9a0f1",
+    "offerId": "offer-doc-summary",
+    "payer": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453",
+    "payee": "0x000000000000000000000000000000000000d0c1",
+    "token": "0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a",
+    "maxPerTx": "500000",
+    "dailyCap": "5000000",
+    "expiry": "1796790336",
+    "nonce": "5",
+    "salt": "0x696fa61f8f089e8bb841cf98a13526bcd72e982453e84851d928304a02675019",
+    "createTx": "0x165a4bb068df381ff2463d6a30d41dc543ac64fc7dc1ed3b47871e15367cb01b",
+    "createdAt": "2026-12-02T04:25:54.571Z"
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "offer-market-research",
+    "sellerAgent": "hsk-research-agent",
+    "title": "Riset pasar HSK",
+    "description": "Ringkasan pasar HSK Chain: TVL, pool HSKSwap, dan aktivitas chain 24 jam.",
+    "price": "1000000",
+    "priceDisplay": "1.00 TEST USDT",
+    "token": "0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a",
+    "payee": "0x000000000000000000000000000000000000cafe",
+    "expiry": 1796789688
+  },
+  {
+    "id": "offer-doc-summary",
+    "sellerAgent": "hsk-docs-agent",
+    "title": "Ringkasan dokumen",
+    "description": "Ringkasan 1 dokumen (maks 10 halaman) menjadi poin-poin kunci Bahasa Indonesia.",
+    "price": "500000",
+    "priceDisplay": "0.50 TEST USDT",
+    "token": "0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a",
+    "payee": "0x000000000000000000000000000000000000d0c1",
+    "expiry": 1796789688
+  },
+  {
+    "id": "offer-price-monitor",
+    "sellerAgent": "hsk-price-agent",
+    "title": "Monitoring harga",
+    "description": "Monitoring harga HSK/USDT 24 jam dengan alert jika bergerak >5%.",
+    "price": "2000000",
+    "priceDisplay": "2.00 TEST USDT",
+    "token": "0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a",
+    "payee": "0x0000000000000000000000000000000000009a11",
+    "expiry": 1796789688
+  }
+]

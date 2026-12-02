@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-02T04:15:10.041Z",
+  "chainId": 133,
+  "offerId": "offer-market-research",
+  "mandateId": "0x87b9e2ed08d9a772433513f5e98c0e88d0d02434b830eedc574adee4a5ed0a27",
+  "mandate": {
+    "payer": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453",
+    "payee": "0x000000000000000000000000000000000000cafe",
+    "token": "0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a",
+    "maxPerTx": "10000000",
+    "dailyCap": "50000000",
+    "expiry": "1796789695",
+    "nonce": "2",
+    "salt": "0x296b124f9b4bc257d6e9fd7f04078578c9013d0931ad703ec2b25f77851fe9f9"
+  },
+  "createTx": "0xd64ce5fa6f84f3b266d29fafe81e3c14598c728b714213ac44f06c3141537c92",
+  "approveTx": "0x",
+  "payTx": "0x8a38799f8a183a624e72542169ca092504ba5e256f8c1f697b973932a8bd4a62",
+  "payBlock": "36499125",
+  "receiptId": "0xeae4fb5529a7f06b4a74bf1b0fa4c14236bd0f02fbaa6f0389a024d12cc5589e",
+  "receipt": {
+    "mandateId": "0x87b9e2ed08d9a772433513f5e98c0e88d0d02434b830eedc574adee4a5ed0a27",
+    "payer": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453",
+    "payee": "0x000000000000000000000000000000000000cafE",
+    "token": "0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a",
+    "amount": "1000000",
+    "timestamp": "1796184906"
+  },
+  "explorerPayTx": "https://testnet-explorer.hskchain.net/tx/0x8a38799f8a183a624e72542169ca092504ba5e256f8c1f697b973932a8bd4a62",
+  "balancesBefore": {
+    "address": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453",
+    "tHSK": "95989661995917738",
+    "testUSDT": "99000000",
+    "testUSDC": "100000000",
+    "chainId": 133,
+    "agent": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453"
+  },
+  "balancesAfter": {
+    "address": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453",
+    "tHSK": "95468220008714008",
+    "testUSDT": "98000000",
+    "testUSDC": "100000000",
+    "chainId": 133,
+    "agent": "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453"
+  }
+}

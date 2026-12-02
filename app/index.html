@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MandatePay — A2A Payment Agent · HSK Chain (testnet)</title>
+<style>
+  :root{--bg:#0b0f14;--card:#121926;--card2:#0f1622;--line:#223047;--txt:#e8eef7;--mut:#93a4bd;
+    --acc:#4cc2ff;--grn:#3ddc97;--amb:#ffb454;--red:#ff6b6b;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--acc)}
+  header{padding:22px 18px 8px;max-width:1060px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  h1 span{color:var(--acc)}
+  .sub{color:var(--mut);margin:0 0 10px}
+  .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;
+    font-size:12px;color:var(--mut);margin:0 6px 6px 0}
+  .badge.warn{border-color:#5a451a;color:var(--amb)}
+  .badge.ok{border-color:#1d5a3c;color:var(--grn)}
+  main{max-width:1060px;margin:0 auto;padding:8px 18px 40px;display:grid;gap:16px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  h2{font-size:17px;margin:0 0 10px}
+  h3{font-size:14px;margin:14px 0 6px;color:var(--acc)}
+  .mut{color:var(--mut);font-size:13px}
+  .mono{font-family:var(--mono);font-size:12.5px;word-break:break-all}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .stat b{font-size:20px;display:block}
+  .stat span{color:var(--mut);font-size:12px}
+  .offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .offer{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer}
+  .offer:hover,.offer.sel{border-color:var(--acc)}
+  .offer.sel{outline:2px solid var(--acc)}
+  .offer b{font-size:15px}
+  .price{color:var(--grn);font-weight:700;margin-top:6px}
+  button{background:var(--acc);color:#04202f;border:0;border-radius:9px;padding:10px 16px;
+    font-weight:700;cursor:pointer;font-size:14px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+  button.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+  input,select{background:var(--card2);color:var(--txt);border:1px solid var(--line);
+    border-radius:8px;padding:9px 10px;font-size:14px}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .step{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--mut)}
+  .step.done{border-color:#1d5a3c;color:var(--grn)}
+  .step.now{border-color:var(--acc);color:var(--acc)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-size:12px}
+  .bar{height:8px;background:#1c2940;border-radius:99px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--grn)}
+  .bar i.hot{background:var(--amb)}
+  .log{background:#080d13;border:1px solid var(--line);border-radius:10px;padding:12px;
+    font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-all;
+    max-height:220px;overflow:auto}
+  .chat{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+  .msg{margin:6px 0}.msg b{color:var(--acc)}
+  .ok{color:var(--grn)}.warn{color:var(--amb)}.err{color:var(--red)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  footer{max-width:1060px;margin:0 auto;padding:0 18px 30px;color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>MandatePay <span>· A2A Payment Agent</span></h1>
+  <p class="sub">Beli jasa dari agent lain dengan <b>Payment Mandate</b> yang ditandatangani (EIP-712),
+  diverifikasi + dieksekusi on-chain, dan setiap pembayaran menghasilkan <b>receipt on-chain</b>.
+  HSK Chain Horizon Hackathon · Seoul — Track 2: Agent Payments &amp; A2A Settlement.</p>
+  <div>
+    <span class="badge ok">HSK testnet · chain 133</span>
+    <span class="badge warn">HSP-compatible flow (on-chain fallback) — HSP Gateway resmi tidak tersedia, lihat README</span>
+    <span class="badge" id="blockBadge">block …</span>
+    <span class="badge" id="apiBadge">agent API: memeriksa…</span>
+  </div>
+</header>
+
+<main>
+  <!-- 1. BALANCES -->
+  <section id="balances">
+    <h2>💰 Saldo wallet agen <span class="mut">(read-only)</span></h2>
+    <p class="mut mono">agen: 0xa9cB01C54930511202fd75734bcdDe8FbE9B2453 ·
+      <a target="_blank" rel="noopener" href="https://testnet-explorer.hskchain.net/address/0xa9cB01C54930511202fd75734bcdDe8FbE9B2453">explorer ↗</a></p>
+    <div class="grid">
+      <div class="stat"><b id="balHsk">…</b><span>tHSK (gas)</span></div>
+      <div class="stat"><b id="balUsdt">…</b><span>TEST USDT</span></div>
+      <div class="stat"><b id="balUsdc">…</b><span>TEST USDC</span></div>
+      <div class="stat"><b id="balAllow">…</b><span>allowance TEST USDT → MandatePay</span></div>
+    </div>
+    <p class="mut">TEST USDT <span class="mono">0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a</span> ·
+       TEST USDC <span class="mono">0x47725537961326e4b906558BD208012c6C11aCa2</span> ·
+       MandatePay <span class="mono">0x0a8401Acdf5c13c5255763D38472Fb9F9303E2d8</span></p>
+  </section>
+
+  <!-- 2. HIRE / CHAT FLOW -->
+  <section id="hire">
+    <h2>💬 Hire &amp; pay agent — chat</h2>
+    <p class="mut">Pilih penawaran seller agent → preview mandate → sign (via Agent API) → bayar → receipt muncul di bawah.
+    Nominal demo kecil. Agent API menandatangani dengan <b>agent wallet</b> (bukan wallet kamu) —
+    tidak ada wallet yang perlu di-connect di browser ini.</p>
+    <div class="offers" id="offers"></div>
+
+    <div class="chat" id="chatBox" style="margin-top:14px">
+      <div class="msg"><b>🤖 MandatePay:</b> Halo! Pilih salah satu penawaran di atas untuk mulai. Aku akan buatkan Payment Mandate-nya.</div>
+    </div>
+
+    <div class="steps" id="flowSteps">
+      <span class="step" data-s="offer">1 · offer</span>
+      <span class="step" data-s="mandate">2 · mandate preview</span>
+      <span class="step" data-s="sign">3 · sign</span>
+      <span class="step" data-s="pay">4 · execute payment</span>
+      <span class="step" data-s="receipt">5 · receipt</span>
+    </div>
+
+    <div id="mandatePreview" style="display:none">
+      <h3>Preview mandate (EIP-712)</h3>
+      <table>
+        <tr><th>payee (seller)</th><td class="mono" id="pvPayee"></td></tr>
+        <tr><th>token</th><td class="mono" id="pvToken"></td></tr>
+        <tr><th>harga / maxPerTx</th><td id="pvMax"></td></tr>
+        <tr><th>dailyCap</th><td id="pvCap"></td></tr>
+        <tr><th>expiry</th><td id="pvExpiry"></td></tr>
+        <tr><th>createNonce</th><td id="pvNonce" class="mono"></td></tr>
+      </table>
+      <p class="mut">Guardrail di-enforce <b>di kontrak</b>: pembayaran di atas maxPerTx atau melebihi dailyCap
+      akan revert on-chain — bukan cuma janji UI.</p>
+    </div>
+
+    <div class="row">
+      <button id="btnSign" disabled>✍️ Sign mandate (via Agent API)</button>
+      <button id="btnPay" disabled>💸 Bayar sekarang</button>
+      <button id="btnReset" class="ghost">↺ Ulangi</button>
+      <span class="mut" id="flowStatus"></span>
+    </div>
+    <div id="receiptCard"></div>
+
+    <h3>Agent API</h3>
+    <p class="mut">UI memanggil Agent API untuk sign + eksekusi (server yang memegang agent key).
+    Kalau API offline, semua panel baca di halaman ini tetap jalan langsung via RPC testnet —
+    tapi sign/bayar tidak bisa dari browser.</p>
+    <div class="row">
+      <input id="apiBase" size="32" value="/api" aria-label="Agent API base URL">
+      <button id="btnApi" class="ghost">Hubungkan API</button>
+      <span class="mut" id="apiStatus"></span>
+    </div>
+    <div class="log" id="apiLog">log: menunggu aksi…</div>
+  </section>
+
+  <!-- 3. MANDATES -->
+  <section id="mandates">
+    <h2>📜 Mandate aktif</h2>
+    <p class="mut">Mandate dari Agent API (kalau online) + mandate live dari uji 25 Nov 2026 yang dibaca
+    langsung dari kontrak. Pemakaian = <span class="mono">spentTodayAmount(mandateId)</span> vs dailyCap (hari UTC).</p>
+    <div id="mandateList"><p class="mut">Memuat dari chain…</p></div>
+  </section>
+
+  <!-- 4. RECEIPTS -->
+  <section id="receipts">
+    <h2>🧾 Receipt on-chain</h2>
+    <p class="mut">Event <span class="mono">PaymentExecuted</span> dari kontrak MandatePay (dari blok 36.190.000),
+    masing-masing bisa diverifikasi di explorer. Receipt ID = keccak256(mandateId, payer, payee, token, amount, block.timestamp, paymentNonce).</p>
+    <div id="receiptList"><p class="mut">Memuat dari chain…</p></div>
+    <div class="row" style="margin-top:10px">
+      <button id="btnRefresh" class="ghost">↻ Refresh dari chain</button>
+      <span class="mut" id="receiptStatus"></span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  MandatePay — HSK Chain Horizon Hackathon (Seoul), Track 2 Agent Payments · Testnet SAJA (chain 133), bukan mainnet ·
+  Repo: <a target="_blank" rel="noopener" href="https://github.com/Ipan8">github.com/Ipan8</a> ·
+  Kontrak: <a target="_blank" rel="noopener" href="https://testnet-explorer.hskchain.net/address/0x0a8401Acdf5c13c5255763D38472Fb9F9303E2d8">0x0a84…E2d8 ↗</a> ·
+  Mode: HSP-compatible flow (on-chain fallback) — HSP Gateway resmi tidak bisa dipakai (dok API JS-rendered, portal login-gated).
+</footer>
+
+<script>
+"use strict";
+/* MandatePay UI — vanilla JS, no framework. Reads go straight to HSK testnet RPC
+   (CORS: Access-Control-Allow-Origin: *). Writes go through the Agent API
+   (agent/src/server.ts), which holds the agent key and signs EIP-712. */
+const RPC = "https://testnet.hsk.xyz";
+const EXPLORER = "https://testnet-explorer.hskchain.net";
+const MANDATE_PAY = "0x0a8401Acdf5c13c5255763D38472Fb9F9303E2d8";
+const TEST_USDT = "0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a";
+const TEST_USDC = "0x47725537961326e4b906558BD208012c6C11aCa2";
+const AGENT = "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453";
+/* Live mandate + receipt from the 25 Nov 2026 test (docs/deployment-log-2026-11-25.md) */
+const KNOWN_MANDATE = "0x636fc1ac854e64fd75a1a35114a4bca3f483345191a7c153d71deae934cc1846";
+const KNOWN_RECEIPT = "0x53b203db5f26dc1acd584944b7aa2a69e4fe284cc6e8b37a1aa28ef1cae19402";
+const KNOWN_PAY_TX = "0xfb9e6a8f50bb4768ea84622d7a95c7b2d80076fbe54994739a2f9ea4fb98f6a3";
+/* Receipt sesi demo 2 Des 2026 (offer-price-monitor, 2 USDT) — diverifikasi via getReceipt */
+const KNOWN_RECEIPT_2 = "0x0c3d6f2200bb5e66a67493e17827fd4ed79f102b2bbc4c5ee0d4e5543cd5ed48";
+const KNOWN_PAY_TX_2 = "0x8c9b8443034a14ac065a677fd1f44bca05a987c0c4fd8b7cce7b4b9d8db3f346";
+/* Receipt sesi demo 2 Des 2026 (offer-doc-summary, 0,50 USDT) — diverifikasi via getReceipt */
+const KNOWN_RECEIPT_3 = "0x6473cef497193bf5ed5cdf245741da098ad60eac175e6b8cfda0c18ef1e55729";
+const KNOWN_PAY_TX_3 = "0x3722fbc7be98c81bb64427e2e4d07b4bf8f8cc618f538a493834551e8f5ad429";
+const SEL = { balanceOf:"0x70a08231", allowance:"0xdd62ed3e", getMandate:"0xa32db67e",
+  spentToday:"0xf7bd4d15", isActive:"0x7a0b3aa1", isNonceUsed:"0xd840c955",
+  isCreateNonceUsed:"0x1dc26355", getReceipt:"0xfcecbb61" };
+const PAY_TOPIC = "0xa88a98f87b7ef3b8e16d17bda750abf438ee3189f109f6ecd7587be5b0d8cae7";
+const FROM_BLOCK = 36190000;
+
+const FALLBACK_OFFERS = [
+  { id:"offer-market-research", sellerAgent:"hsk-research-agent", title:"Riset pasar HSK",
+    description:"Ringkasan pasar HSK Chain: TVL, pool HSKSwap, dan aktivitas chain 24 jam.",
+    price:"1000000", priceDisplay:"1.00 TEST USDT", token:TEST_USDT,
+    payee:"0x000000000000000000000000000000000000cAfe",
+    expiry: Math.floor(Date.now()/1000)+7*24*3600 },
+  { id:"offer-doc-summary", sellerAgent:"hsk-docs-agent", title:"Ringkasan dokumen",
+    description:"Ringkasan 1 dokumen (maks 10 halaman) menjadi poin-poin kunci Bahasa Indonesia.",
+    price:"500000", priceDisplay:"0.50 TEST USDT", token:TEST_USDT,
+    payee:"0x000000000000000000000000000000000000d0c1",
+    expiry: Math.floor(Date.now()/1000)+7*24*3600 },
+  { id:"offer-price-monitor", sellerAgent:"hsk-price-agent", title:"Monitoring harga",
+    description:"Monitoring harga HSK/USDT 24 jam dengan alert jika bergerak >5%.",
+    price:"2000000", priceDisplay:"2.00 TEST USDT", token:TEST_USDT,
+    payee:"0x0000000000000000000000000000000000009a11",
+    expiry: Math.floor(Date.now()/1000)+7*24*3600 },
+];
+
+const $ = (id)=>document.getElementById(id);
+const short = (a)=>a ? a.slice(0,6)+"…"+a.slice(-4) : "—";
+const fmt6 = (raw)=> (Number(raw)/1e6).toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtHsk = (wei)=> (Number(wei)/1e18).toFixed(4);
+const hexPadAddr = (a)=>"0".repeat(24)+a.slice(2).toLowerCase();
+const hexPadU256 = (n)=>BigInt(n).toString(16).padStart(64,"0");
+const words = (hex)=>{ const h=hex.startsWith("0x")?hex.slice(2):hex; const out=[]; for(let i=0;i<h.length;i+=64) out.push("0x"+h.slice(i,i+64)); return out; };
+const wAddr = (w)=>"0x"+w.slice(-40);
+const wU256 = (w)=>BigInt(w).toString();
+const wBool = (w)=>BigInt(w)!==0n;
+const esc = (s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function rpc(method, params){
+  const r = await fetch(RPC,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+  const j = await r.json();
+  if(j.error) throw new Error(j.error.message||JSON.stringify(j.error));
+  return j.result;
+}
+async function ethCall(to, data){ return rpc("eth_call",[{to,data},"latest"]); }
+
+let apiBase = "/api"; // same-origin proxy (serve.py /api/* -> localhost:3100); ganti ke http://localhost:3100 bila UI diserve terpisah
+let apiOnline = false;
+let offers = FALLBACK_OFFERS;
+let selected = null;      // offer
+let currentMandate = null; // {mandateId, createTx, ...} from API
+let nextCreateNonce = 2;
+
+function log(msg){
+  const el=$("apiLog"); el.textContent += "\n"+new Date().toLocaleTimeString()+"  "+msg;
+  el.scrollTop = el.scrollHeight;
+}
+function chat(who, html){
+  const d=document.createElement("div"); d.className="msg";
+  d.innerHTML = "<b>"+esc(who)+":</b> "+html;
+  $("chatBox").appendChild(d); d.scrollIntoView({block:"nearest"});
+}
+function setStep(name, state){ // state: done|now|"" 
+  document.querySelectorAll("#flowSteps .step").forEach(s=>{
+    if(s.dataset.s===name) s.className="step "+state;
+  });
+}
+function markSteps(upto){
+  const order=["offer","mandate","sign","pay","receipt"];
+  order.forEach((s,i)=> setStep(s, i<upto?"done":(i===upto?"now":"")));
+}
+
+async function api(path, opts){
+  const r = await fetch(apiBase+path, opts);
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||("HTTP "+r.status));
+  return j;
+}
+
+async function checkApi(){
+  try{
+    const h = await api("/health");
+    apiOnline = true;
+    $("apiBadge").textContent="agent API: online ✓"; $("apiBadge").className="badge ok";
+    $("apiStatus").textContent="online — "+(h.gateway||"");
+    log("API online: "+apiBase+" (chain "+h.chainId+")");
+    return true;
+  }catch(e){
+    apiOnline=false;
+    $("apiBadge").textContent="agent API: offline — mode baca RPC langsung"; $("apiBadge").className="badge warn";
+    $("apiStatus").textContent="offline — sign/bayar butuh Agent API (jalankan agent: npm run build && npm start di agent/)";
+    log("API offline ("+e.message+") — mode baca RPC langsung");
+    return false;
+  }
+}
+
+async function loadOffers(){
+  try{
+    const list = await api("/offers");
+    if(Array.isArray(list)&&list.length){ offers=list; log("offers dari Agent API: "+list.length); }
+  }catch(e){ log("offers fallback lokal ("+offers.length+" penawaran)"); }
+  const box=$("offers"); box.innerHTML="";
+  offers.forEach(o=>{
+    const d=document.createElement("div"); d.className="offer"; d.dataset.id=o.id;
+    d.innerHTML="<b>"+esc(o.title)+"</b><div class='mut'>"+esc(o.sellerAgent)+"</div>"+
+      "<div class='mut'>"+esc(o.description)+"</div>"+
+      "<div class='price'>"+esc(o.priceDisplay)+"</div>"+
+      "<div class='mut mono'>payee "+short(o.payee)+"</div>";
+    d.onclick=()=>selectOffer(o.id);
+    box.appendChild(d);
+  });
+}
+
+async function findFreeCreateNonce(){
+  // createNonce 1 dipakai mandate 25 Nov; 2–4 dipakai sesi 2 Des. Cek paralel (RPC egress kadang lambat).
+  const checks = await Promise.all([2,3,4,5,6,7,8,9,10,11].map(async (n)=>{
+    try{
+      const r = await ethCall(MANDATE_PAY, SEL.isCreateNonceUsed+hexPadAddr(AGENT)+hexPadU256(n));
+      return wBool(words(r)[0]) ? null : n;
+    }catch(e){ return null; }
+  }));
+  return checks.find((n)=>n!==null) ?? 12;
+}
+
+async function selectOffer(id){
+  selected = offers.find(o=>o.id===id);
+  document.querySelectorAll(".offer").forEach(el=>el.classList.toggle("sel", el.dataset.id===id));
+  currentMandate=null; $("receiptCard").innerHTML=""; $("btnPay").disabled=true;
+  markSteps(1);
+  chat("🧑 Kamu", "Aku mau hire <b>"+esc(selected.title)+"</b> ("+esc(selected.priceDisplay)+").");
+  chat("🤖 MandatePay", "Siap. Ini mandate yang akan kamu tanda tangani — cek guardrail-nya dulu:");
+  nextCreateNonce = await findFreeCreateNonce().catch(()=>2);
+  const expiry = Math.floor(Date.now()/1000)+7*24*3600;
+  $("pvPayee").textContent=selected.payee;
+  $("pvToken").textContent=selected.token+" (TEST USDT)";
+  $("pvMax").textContent=selected.priceDisplay+" per transaksi";
+  $("pvCap").textContent="5.00 TEST USDT / hari";
+  $("pvExpiry").textContent=new Date(expiry*1000).toLocaleString()+" (7 hari)";
+  $("pvNonce").textContent=String(nextCreateNonce);
+  $("mandatePreview").style.display="block";
+  $("btnSign").disabled=!apiOnline;
+  $("flowStatus").textContent = apiOnline
+    ? "Mandate siap ditandatangani."
+    : "⚠️ Agent API offline — preview saja; sign/bayar butuh API online.";
+  log("offer dipilih: "+selected.id+" (createNonce bebas: "+nextCreateNonce+")");
+}
+
+$("btnSign").onclick=async()=>{
+  if(!selected) return;
+  $("btnSign").disabled=true; $("flowStatus").textContent="Menandatangani + createMandate on-chain…";
+  markSteps(2);
+  try{
+    const m = await api("/mandate",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({offerId:selected.id, createNonce:nextCreateNonce})});
+    currentMandate=m;
+    markSteps(3);
+    chat("🤖 MandatePay","✅ Mandate ditandatangani + terdaftar on-chain.<br>mandateId <span class='mono'>"+m.mandateId+
+      "</span><br>create tx <a target='_blank' rel='noopener' href='"+EXPLORER+"/tx/"+m.createTx+"'>"+short(m.createTx)+" ↗</a>");
+    $("flowStatus").textContent="Mandate aktif. Lanjut bayar.";
+    $("btnPay").disabled=false;
+    log("mandate dibuat: "+m.mandateId+" tx "+m.createTx);
+    await refreshMandates();
+  }catch(e){
+    $("flowStatus").textContent="❌ Gagal sign mandate: "+e.message;
+    chat("🤖 MandatePay","❌ Gagal sign mandate: "+esc(e.message));
+    $("btnSign").disabled=false; log("mandate gagal: "+e.message);
+  }
+};
+
+$("btnPay").onclick=async()=>{
+  if(!selected||!currentMandate) return;
+  $("btnPay").disabled=true; $("flowStatus").textContent="Mengeksekusi pembayaran on-chain…";
+  markSteps(3);
+  try{
+    // paymentNonce bebas untuk mandate ini
+    let pn=0;
+    for(let n=0;n<10;n++){
+      const r=await ethCall(MANDATE_PAY, SEL.isNonceUsed+currentMandate.mandateId.slice(2)+hexPadU256(n));
+      if(!wBool(words(r)[0])){ pn=n; break; } pn=n+1;
+    }
+    const res = await api("/pay",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({mandateId:currentMandate.mandateId, amount:selected.price, paymentNonce:pn})});
+    markSteps(4);
+    const rc=res.receipt||{};
+    $("receiptCard").innerHTML="<h3>🧾 Receipt</h3><table>"+
+      "<tr><th>receiptId</th><td class='mono'>"+esc(res.receiptId||"—")+"</td></tr>"+
+      "<tr><th>amount</th><td>"+fmt6(rc.amount||selected.price)+" TEST USDT</td></tr>"+
+      "<tr><th>pay tx</th><td><a target='_blank' rel='noopener' href='"+EXPLORER+"/tx/"+res.payTx+"'>"+esc(res.payTx)+" ↗</a></td></tr>"+
+      "<tr><th>blok</th><td>"+esc(res.blockNumber||"")+"</td></tr></table>";
+    chat("🤖 MandatePay","✅ Dibayar <b>"+esc(selected.priceDisplay)+"</b> ke "+esc(selected.sellerAgent)+
+      ". Receipt on-chain: <span class='mono'>"+esc(String(res.receiptId||"").slice(0,18))+"…</span> — cek di panel Receipt.");
+    $("flowStatus").textContent="✅ Pembayaran selesai — receipt terbit.";
+    log("payment OK: tx "+res.payTx+" receipt "+res.receiptId);
+    await refreshAll();
+  }catch(e){
+    $("flowStatus").textContent="❌ Gagal bayar: "+e.message;
+    chat("🤖 MandatePay","❌ Gagal bayar: "+esc(e.message));
+    $("btnPay").disabled=false; log("pay gagal: "+e.message);
+  }
+};
+
+$("btnReset").onclick=()=>{
+  selected=null; currentMandate=null;
+  document.querySelectorAll(".offer").forEach(el=>el.classList.remove("sel"));
+  $("mandatePreview").style.display="none"; $("receiptCard").innerHTML="";
+  $("btnSign").disabled=true; $("btnPay").disabled=true; $("flowStatus").textContent="";
+  markSteps(0); chat("🤖 MandatePay","Direset. Pilih penawaran untuk mulai lagi.");
+};
+
+$("btnApi").onclick=async()=>{
+  apiBase=$("apiBase").value.trim().replace(/\/$/,"");
+  await checkApi(); await loadOffers();
+};
+$("btnRefresh").onclick=()=>refreshAll();
+
+async function loadBalances(){
+  try{
+    const [hsk, usdt, usdc, allow] = await Promise.all([
+      rpc("eth_getBalance",[AGENT,"latest"]),
+      ethCall(TEST_USDT, SEL.balanceOf+hexPadAddr(AGENT)),
+      ethCall(TEST_USDC, SEL.balanceOf+hexPadAddr(AGENT)),
+      ethCall(TEST_USDT, SEL.allowance+hexPadAddr(AGENT)+hexPadAddr(MANDATE_PAY)),
+    ]);
+    $("balHsk").textContent=fmtHsk(BigInt(hsk).toString());
+    $("balUsdt").textContent=fmt6(wU256(words(usdt)[0]));
+    $("balUsdc").textContent=fmt6(wU256(words(usdc)[0]));
+    $("balAllow").textContent=fmt6(wU256(words(allow)[0]));
+  }catch(e){ log("saldo gagal: "+e.message); }
+}
+
+async function readMandateRow(mandateId, label){
+  const r = await ethCall(MANDATE_PAY, SEL.getMandate+mandateId.slice(2));
+  const w = words(r);
+  const m = { payer:wAddr(w[0]), payee:wAddr(w[1]), token:wAddr(w[2]),
+    maxPerTx:wU256(w[3]), dailyCap:wU256(w[4]), expiry:Number(wU256(w[5])),
+    nonce:wU256(w[6]), salt:w[7], active:wBool(w[8]) };
+  const spent = await ethCall(MANDATE_PAY, SEL.spentToday+mandateId.slice(2));
+  m.spentToday = wU256(words(spent)[0]);
+  m.mandateId = mandateId; m.label = label;
+  return m;
+}
+
+function mandateRowHtml(m){
+  const pct = Math.min(100, Math.round(Number(m.spentToday)/Number(m.dailyCap)*100));
+  const exp = new Date(m.expiry*1000).toLocaleDateString();
+  return "<tr><td class='mono'>"+m.mandateId.slice(0,10)+"…"+m.mandateId.slice(-6)+
+    "<br><span class='mut'>"+esc(m.label||"")+"</span></td>"+
+    "<td class='mono'>"+short(m.payee)+"<br><span class='mut'>"+esc(m.token===TEST_USDT?"TEST USDT":"token")+"</span></td>"+
+    "<td>"+fmt6(m.maxPerTx)+" / tx</td>"+
+    "<td>"+fmt6(m.spentToday)+" / "+fmt6(m.dailyCap)+" USDT hari ini ("+pct+"%)"+
+    "<div class='bar'><i class='"+(pct>80?"hot":"")+"' style='width:"+pct+"%'></i></div></td>"+
+    "<td>"+(m.active?'<span class="ok">● aktif</span>':'<span class="err">● nonaktif</span>')+"<br><span class='mut'>exp "+exp+"</span></td></tr>";
+}
+
+async function refreshMandates(){
+  const box=$("mandateList");
+  try{
+    const rows=[await readMandateRow(KNOWN_MANDATE,"uji live 25 Nov 2026 (1 USDT → 0xCAFE)")];
+    if(apiOnline){
+      try{
+        const stored=await api("/mandates");
+        for(const s of stored){
+          if(s.mandateId.toLowerCase()===KNOWN_MANDATE.toLowerCase()) continue;
+          rows.push(await readMandateRow(s.mandateId, "via Agent API · "+esc(s.offerId||"")));
+        }
+      }catch(e){ log("mandates API gagal: "+e.message); }
+    }
+    box.innerHTML="<table><tr><th>mandateId</th><th>payee</th><th>max/tx</th><th>pakai hari ini vs dailyCap</th><th>status</th></tr>"+
+      rows.map(mandateRowHtml).join("")+"</table>";
+  }catch(e){ box.innerHTML="<p class='err'>Gagal baca mandate: "+esc(e.message)+"</p>"; }
+}
+
+async function rpcRetry(method, params, tries=2){
+  let last;
+  for(let i=0;i<tries;i++){
+    try{ return await rpc(method, params); }
+    catch(e){ last=e; await new Promise(r=>setTimeout(r,500)); }
+  }
+  throw last;
+}
+
+async function readKnownReceipt(receiptId, txHash){
+  const r = await ethCall(MANDATE_PAY, SEL.getReceipt+receiptId.slice(2));
+  const w = words(r);
+  return { mandateId:w[0], payer:wAddr(w[1]), payee:wAddr(w[2]), token:wAddr(w[3]),
+    amount:wU256(w[4]), timestamp:Number(wU256(w[5])), txHash, receiptId, via:"getReceipt" };
+}
+
+async function refreshReceipts(){
+  const box=$("receiptList");
+  let rows=[], note="";
+  try{
+    // (a) eth_getLogs chunked 90k blok, retry per chunk (egress kadang mereset koneksi).
+    const latest = parseInt(await rpcRetry("eth_blockNumber",[]),16);
+    let logs=[];
+    for(let from=FROM_BLOCK; from<=latest; from+=90000){
+      const to=Math.min(from+89999, latest);
+      try{
+        const chunk = await rpcRetry("eth_getLogs",[{address:MANDATE_PAY,
+          fromBlock:"0x"+from.toString(16), toBlock:"0x"+to.toString(16), topics:[PAY_TOPIC]}]);
+        logs = logs.concat(chunk);
+      }catch(e){ note += "chunk "+from+"–"+to+" gagal ("+e.message+"); "; }
+    }
+    rows = logs.map(l=>{
+      const d=words(l.data);
+      return { mandateId:l.topics[1], payer:wAddr(l.topics[2]), payee:wAddr(l.topics[3]),
+        token:wAddr(d[0]), amount:wU256(d[1]), timestamp:Number(wU256(d[2])),
+        blockNumber:parseInt(l.blockNumber,16), txHash:l.transactionHash, via:"event" };
+    });
+  }catch(e){ note += "eth_getLogs gagal: "+e.message+"; "; }
+  // (b) Fallback via Agent API (server-side, tanpa CORS browser) — window 90k blok terakhir.
+  if(!rows.length && apiOnline){
+    try{
+      const latest = parseInt(await rpc("eth_blockNumber",[]),16);
+      const evts = await api("/receipts?fromBlock="+(latest-90000));
+      rows = evts.map(ev=>({ mandateId:ev.mandateId, payer:ev.payer, payee:ev.payee,
+        token:ev.token, amount:ev.amount, timestamp:Number(ev.timestamp),
+        blockNumber:Number(ev.blockNumber), txHash:ev.txHash, via:"api" }));
+      note += "via Agent API (window 90k blok terakhir); ";
+    }catch(e){ note += "fallback API gagal: "+e.message+"; "; }
+  }
+  // (c) Fallback terakhir: receipt yang sudah diketahui, dibaca via getReceipt (eth_call).
+  if(!rows.length){
+    try{
+      rows = [await readKnownReceipt(KNOWN_RECEIPT_3, KNOWN_PAY_TX_3),
+              await readKnownReceipt(KNOWN_RECEIPT_2, KNOWN_PAY_TX_2),
+              await readKnownReceipt(KNOWN_RECEIPT, KNOWN_PAY_TX)];
+      note += "menampilkan receipt terverifikasi via getReceipt (log query gagal).";
+    }catch(e){ box.innerHTML="<p class='err'>Gagal baca receipt: "+esc(e.message)+"</p>"; return; }
+  }
+  rows.sort((a,b)=>b.timestamp-a.timestamp);
+  const body = rows.map(r=>"<tr><td class='mono'>"+r.mandateId.slice(0,10)+"…"+r.mandateId.slice(-6)+"</td>"+
+    "<td>"+fmt6(r.amount)+" TEST USDT</td>"+
+    "<td>"+new Date(r.timestamp*1000).toLocaleString()+(r.blockNumber?"<br><span class='mut'>blok "+r.blockNumber+"</span>":"")+"</td>"+
+    "<td><a target='_blank' rel='noopener' href='"+EXPLORER+"/tx/"+r.txHash+"'>"+short(r.txHash)+" ↗</a>"+
+    (r.receiptId?"<br><span class='mut mono'>"+r.receiptId.slice(0,14)+"…</span>":"")+"</td></tr>").join("");
+  box.innerHTML="<table><tr><th>mandateId</th><th>amount</th><th>waktu</th><th>tx</th></tr>"+body+"</table>"+
+    (note?"<p class='mut'>"+esc(note)+"</p>":"")+
+    "<p class='mut'>Receipt 25 Nov (1 USDT): receiptId <span class='mono'>"+KNOWN_RECEIPT+"</span> — verifikasi via <span class='mono'>getReceipt</span> di kontrak.</p>";
+  $("receiptStatus").textContent=rows.length+" receipt ditampilkan.";
+}
+
+async function refreshAll(){
+  try{ const b=await rpc("eth_blockNumber",[]); $("blockBadge").textContent="block "+parseInt(b,16).toLocaleString(); }catch(e){}
+  await loadBalances(); await refreshMandates(); await refreshReceipts();
+}
+
+(async function init(){
+  markSteps(0);
+  await checkApi();
+  await loadOffers();
+  await refreshAll();
+  log("UI siap. RPC: "+RPC+" · kontrak "+MANDATE_PAY);
+})();
+</script>
+</body>
+</html>
