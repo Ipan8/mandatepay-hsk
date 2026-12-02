@@ -4,7 +4,14 @@
 **Hackathon:** HSK Chain Horizon Hackathon · Seoul (DoraHacks)
 **Deadline submit:** 3 Des 2026, 11:00 WIB
 **Hadiah track:** 6.000 USDT (1st 3.000 / 2nd 2.000 / 3rd 1.000)
-**Status:** PREP — riset + rencana selesai 25 Nov 2026. Belum daftar, belum ada kode entry.
+**Status:** DONE — mainnet deployed 2 Des 2026, 1.00 USDT mainnet demo payment verified on-chain. Submit DoraHacks 3 Des 2026.
+
+## Mainnet (HSK Chain, chain 177) — verified 2 Des 2026
+
+- **MandatePay contract:** `0x80B416d32fD4A70161eeE887ac9bDAD43D93849b` — [Blockscout](https://hsk.blockscout.com/address/0x80B416d32fD4A70161eeE887ac9bDAD43D93849b)
+- **Demo payment:** 1.00 USDT paid, [tx `0xb222c1d4…`](https://hsk.blockscout.com/tx/0xb222c1d47e6e46cdd2a9845d1239ea1296cac8e511cb81104ddcf52072746a40) (block 30926093), receipt `0x93b8ff93e627c40f3308bbb38f309f6695594257719820d5537682dc316208ef` verified on-chain
+- **Live demo:** https://mandatepay-hsk-ipan12.vercel.app/
+- **Demo video:** https://www.youtube.com/@Ipan8-v6w (Unlisted link in the DoraHacks submission)
 
 ## Ide (satu kalimat)
 
