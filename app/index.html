@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MandatePay — A2A Payment Agent · HSK Chain (testnet)</title>
+<title>MandatePay — A2A Payment Agent · HSK Chain (mainnet)</title>
 <style>
   :root{--bg:#0b0f14;--card:#121926;--card2:#0f1622;--line:#223047;--txt:#e8eef7;--mut:#93a4bd;
     --acc:#4cc2ff;--grn:#3ddc97;--amb:#ffb454;--red:#ff6b6b;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -68,7 +68,7 @@
   diverifikasi + dieksekusi on-chain, dan setiap pembayaran menghasilkan <b>receipt on-chain</b>.
   HSK Chain Horizon Hackathon · Seoul — Track 2: Agent Payments &amp; A2A Settlement.</p>
   <div>
-    <span class="badge ok">HSK testnet · chain 133</span>
+    <span class="badge ok">HSK mainnet · chain 177</span>
     <span class="badge warn">HSP-compatible flow (on-chain fallback) — HSP Gateway resmi tidak tersedia, lihat README</span>
     <span class="badge" id="blockBadge">block …</span>
     <span class="badge" id="apiBadge">agent API: memeriksa…</span>
@@ -80,16 +80,14 @@
   <section id="balances">
     <h2>💰 Saldo wallet agen <span class="mut">(read-only)</span></h2>
     <p class="mut mono">agen: 0xa9cB01C54930511202fd75734bcdDe8FbE9B2453 ·
-      <a target="_blank" rel="noopener" href="https://testnet-explorer.hskchain.net/address/0xa9cB01C54930511202fd75734bcdDe8FbE9B2453">explorer ↗</a></p>
+      <a target="_blank" rel="noopener" href="https://hsk.blockscout.com/address/0xa9cB01C54930511202fd75734bcdDe8FbE9B2453">explorer ↗</a></p>
     <div class="grid">
-      <div class="stat"><b id="balHsk">…</b><span>tHSK (gas)</span></div>
-      <div class="stat"><b id="balUsdt">…</b><span>TEST USDT</span></div>
-      <div class="stat"><b id="balUsdc">…</b><span>TEST USDC</span></div>
-      <div class="stat"><b id="balAllow">…</b><span>allowance TEST USDT → MandatePay</span></div>
+      <div class="stat"><b id="balHsk">…</b><span>HSK (gas)</span></div>
+      <div class="stat"><b id="balUsdt">…</b><span>USDT</span></div>
+      <div class="stat"><b id="balAllow">…</b><span>allowance USDT → MandatePay</span></div>
     </div>
-    <p class="mut">TEST USDT <span class="mono">0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a</span> ·
-       TEST USDC <span class="mono">0x47725537961326e4b906558BD208012c6C11aCa2</span> ·
-       MandatePay <span class="mono">0x0a8401Acdf5c13c5255763D38472Fb9F9303E2d8</span></p>
+    <p class="mut">USDT <span class="mono">0xF1B50eD67A9e2CC94Ad3c477779E2d4cBfFf9029</span> ·
+       MandatePay <span class="mono">0x80B416d32fD4A70161eeE887ac9bDAD43D93849b</span></p>
   </section>
 
   <!-- 2. HIRE / CHAT FLOW -->
@@ -136,8 +134,10 @@
 
     <h3>Agent API</h3>
     <p class="mut">UI memanggil Agent API untuk sign + eksekusi (server yang memegang agent key).
-    Kalau API offline, semua panel baca di halaman ini tetap jalan langsung via RPC testnet —
-    tapi sign/bayar tidak bisa dari browser.</p>
+    Kalau API offline, semua panel baca di halaman ini tetap jalan langsung via RPC mainnet —
+    tapi sign/bayar tidak bisa dari browser. Eksekusi live (1,00 USDT, 2 Des 2026) bisa dilihat di
+    <a target="_blank" rel="noopener" href="https://hsk.blockscout.com/tx/0xb222c1d47e6e46cdd2a9845d1239ea1296cac8e511cb81104ddcf52072746a40">Blockscout ↗</a>
+    dan di video demo.</p>
     <div class="row">
       <input id="apiBase" size="32" value="/api" aria-label="Agent API base URL">
       <button id="btnApi" class="ghost">Hubungkan API</button>
@@ -149,7 +149,7 @@
   <!-- 3. MANDATES -->
   <section id="mandates">
     <h2>📜 Mandate aktif</h2>
-    <p class="mut">Mandate dari Agent API (kalau online) + mandate live dari uji 25 Nov 2026 yang dibaca
+    <p class="mut">Mandate dari Agent API (kalau online) + mandate demo mainnet 2 Des 2026 yang dibaca
     langsung dari kontrak. Pemakaian = <span class="mono">spentTodayAmount(mandateId)</span> vs dailyCap (hari UTC).</p>
     <div id="mandateList"><p class="mut">Memuat dari chain…</p></div>
   </section>
@@ -157,7 +157,7 @@
   <!-- 4. RECEIPTS -->
   <section id="receipts">
     <h2>🧾 Receipt on-chain</h2>
-    <p class="mut">Event <span class="mono">PaymentExecuted</span> dari kontrak MandatePay (dari blok 36.190.000),
+    <p class="mut">Event <span class="mono">PaymentExecuted</span> dari kontrak MandatePay (dari blok 30.926.000),
     masing-masing bisa diverifikasi di explorer. Receipt ID = keccak256(mandateId, payer, payee, token, amount, block.timestamp, paymentNonce).</p>
     <div id="receiptList"><p class="mut">Memuat dari chain…</p></div>
     <div class="row" style="margin-top:10px">
@@ -168,53 +168,47 @@
 </main>
 
 <footer>
-  MandatePay — HSK Chain Horizon Hackathon (Seoul), Track 2 Agent Payments · Testnet SAJA (chain 133), bukan mainnet ·
-  Repo: <a target="_blank" rel="noopener" href="https://github.com/Ipan8">github.com/Ipan8</a> ·
-  Kontrak: <a target="_blank" rel="noopener" href="https://testnet-explorer.hskchain.net/address/0x0a8401Acdf5c13c5255763D38472Fb9F9303E2d8">0x0a84…E2d8 ↗</a> ·
+  MandatePay — HSK Chain Horizon Hackathon (Seoul), Track 2 Agent Payments · Mainnet (chain 177) ·
+  Repo: <a target="_blank" rel="noopener" href="https://github.com/Ipan8/mandatepay-hsk">github.com/Ipan8/mandatepay-hsk</a> ·
+  Kontrak: <a target="_blank" rel="noopener" href="https://hsk.blockscout.com/address/0x80B416d32fD4A70161eeE887ac9bDAD43D93849b">0x80B4…3849b ↗</a> ·
+  Demo payment 1,00 USDT (2 Des 2026): <a target="_blank" rel="noopener" href="https://hsk.blockscout.com/tx/0xb222c1d47e6e46cdd2a9845d1239ea1296cac8e511cb81104ddcf52072746a40">tx ↗</a> ·
   Mode: HSP-compatible flow (on-chain fallback) — HSP Gateway resmi tidak bisa dipakai (dok API JS-rendered, portal login-gated).
 </footer>
 
 <script>
 "use strict";
-/* MandatePay UI — vanilla JS, no framework. Reads go straight to HSK testnet RPC
+/* MandatePay UI — vanilla JS, no framework. Reads go straight to HSK MAINNET RPC
    (CORS: Access-Control-Allow-Origin: *). Writes go through the Agent API
    (agent/src/server.ts), which holds the agent key and signs EIP-712. */
-const RPC = "https://testnet.hsk.xyz";
-const EXPLORER = "https://testnet-explorer.hskchain.net";
-const MANDATE_PAY = "0x0a8401Acdf5c13c5255763D38472Fb9F9303E2d8";
-const TEST_USDT = "0x60EFCa24B785391C6063ba37fF917Ff0edEb9f4a";
-const TEST_USDC = "0x47725537961326e4b906558BD208012c6C11aCa2";
+const RPC = "https://mainnet.hsk.xyz";
+const EXPLORER = "https://hsk.blockscout.com";
+const MANDATE_PAY = "0x80B416d32fD4A70161eeE887ac9bDAD43D93849b";
+const USDT = "0xF1B50eD67A9e2CC94Ad3c477779E2d4cBfFf9029";
 const AGENT = "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453";
-/* Live mandate + receipt from the 25 Nov 2026 test (docs/deployment-log-2026-11-25.md) */
-const KNOWN_MANDATE = "0x636fc1ac854e64fd75a1a35114a4bca3f483345191a7c153d71deae934cc1846";
-const KNOWN_RECEIPT = "0x53b203db5f26dc1acd584944b7aa2a69e4fe284cc6e8b37a1aa28ef1cae19402";
-const KNOWN_PAY_TX = "0xfb9e6a8f50bb4768ea84622d7a95c7b2d80076fbe54994739a2f9ea4fb98f6a3";
-/* Receipt sesi demo 2 Des 2026 (offer-price-monitor, 2 USDT) — diverifikasi via getReceipt */
-const KNOWN_RECEIPT_2 = "0x0c3d6f2200bb5e66a67493e17827fd4ed79f102b2bbc4c5ee0d4e5543cd5ed48";
-const KNOWN_PAY_TX_2 = "0x8c9b8443034a14ac065a677fd1f44bca05a987c0c4fd8b7cce7b4b9d8db3f346";
-/* Receipt sesi demo 2 Des 2026 (offer-doc-summary, 0,50 USDT) — diverifikasi via getReceipt */
-const KNOWN_RECEIPT_3 = "0x6473cef497193bf5ed5cdf245741da098ad60eac175e6b8cfda0c18ef1e55729";
-const KNOWN_PAY_TX_3 = "0x3722fbc7be98c81bb64427e2e4d07b4bf8f8cc618f538a493834551e8f5ad429";
+/* Live mandate + receipt from the mainnet demo 2 Dec 2026 (agent/data/e2e-result-mainnet-2026-12-02.json) */
+const KNOWN_MANDATE = "0xd0dcf7b29e2d4b0593a7aeeaee9693f96963a286b66b3ba37890ec44f5e05109";
+const KNOWN_RECEIPT = "0x93b8ff93e627c40f3308bbb38f309f6695594257719820d5537682dc316208ef";
+const KNOWN_PAY_TX = "0xb222c1d47e6e46cdd2a9845d1239ea1296cac8e511cb81104ddcf52072746a40";
 const SEL = { balanceOf:"0x70a08231", allowance:"0xdd62ed3e", getMandate:"0xa32db67e",
   spentToday:"0xf7bd4d15", isActive:"0x7a0b3aa1", isNonceUsed:"0xd840c955",
   isCreateNonceUsed:"0x1dc26355", getReceipt:"0xfcecbb61" };
 const PAY_TOPIC = "0xa88a98f87b7ef3b8e16d17bda750abf438ee3189f109f6ecd7587be5b0d8cae7";
-const FROM_BLOCK = 36190000;
+const FROM_BLOCK = 30926000;
 
 const FALLBACK_OFFERS = [
   { id:"offer-market-research", sellerAgent:"hsk-research-agent", title:"Riset pasar HSK",
     description:"Ringkasan pasar HSK Chain: TVL, pool HSKSwap, dan aktivitas chain 24 jam.",
-    price:"1000000", priceDisplay:"1.00 TEST USDT", token:TEST_USDT,
+    price:"1000000", priceDisplay:"1.00 USDT", token:USDT,
     payee:"0x000000000000000000000000000000000000cAfe",
     expiry: Math.floor(Date.now()/1000)+7*24*3600 },
   { id:"offer-doc-summary", sellerAgent:"hsk-docs-agent", title:"Ringkasan dokumen",
     description:"Ringkasan 1 dokumen (maks 10 halaman) menjadi poin-poin kunci Bahasa Indonesia.",
-    price:"500000", priceDisplay:"0.50 TEST USDT", token:TEST_USDT,
+    price:"500000", priceDisplay:"0.50 USDT", token:USDT,
     payee:"0x000000000000000000000000000000000000d0c1",
     expiry: Math.floor(Date.now()/1000)+7*24*3600 },
   { id:"offer-price-monitor", sellerAgent:"hsk-price-agent", title:"Monitoring harga",
     description:"Monitoring harga HSK/USDT 24 jam dengan alert jika bergerak >5%.",
-    price:"2000000", priceDisplay:"2.00 TEST USDT", token:TEST_USDT,
+    price:"2000000", priceDisplay:"2.00 USDT", token:USDT,
     payee:"0x0000000000000000000000000000000000009a11",
     expiry: Math.floor(Date.now()/1000)+7*24*3600 },
 ];
@@ -308,7 +302,7 @@ async function loadOffers(){
 }
 
 async function findFreeCreateNonce(){
-  // createNonce 1 dipakai mandate 25 Nov; 2–4 dipakai sesi 2 Des. Cek paralel (RPC egress kadang lambat).
+  // createNonce 1 dipakai mandate demo mainnet 2 Des 2026. Cek paralel (RPC egress kadang lambat).
   const checks = await Promise.all([2,3,4,5,6,7,8,9,10,11].map(async (n)=>{
     try{
       const r = await ethCall(MANDATE_PAY, SEL.isCreateNonceUsed+hexPadAddr(AGENT)+hexPadU256(n));
@@ -328,9 +322,9 @@ async function selectOffer(id){
   nextCreateNonce = await findFreeCreateNonce().catch(()=>2);
   const expiry = Math.floor(Date.now()/1000)+7*24*3600;
   $("pvPayee").textContent=selected.payee;
-  $("pvToken").textContent=selected.token+" (TEST USDT)";
+  $("pvToken").textContent=selected.token+" (USDT)";
   $("pvMax").textContent=selected.priceDisplay+" per transaksi";
-  $("pvCap").textContent="5.00 TEST USDT / hari";
+  $("pvCap").textContent="5.00 USDT / hari";
   $("pvExpiry").textContent=new Date(expiry*1000).toLocaleString()+" (7 hari)";
   $("pvNonce").textContent=String(nextCreateNonce);
   $("mandatePreview").style.display="block";
@@ -380,7 +374,7 @@ $("btnPay").onclick=async()=>{
     const rc=res.receipt||{};
     $("receiptCard").innerHTML="<h3>🧾 Receipt</h3><table>"+
       "<tr><th>receiptId</th><td class='mono'>"+esc(res.receiptId||"—")+"</td></tr>"+
-      "<tr><th>amount</th><td>"+fmt6(rc.amount||selected.price)+" TEST USDT</td></tr>"+
+      "<tr><th>amount</th><td>"+fmt6(rc.amount||selected.price)+" USDT</td></tr>"+
       "<tr><th>pay tx</th><td><a target='_blank' rel='noopener' href='"+EXPLORER+"/tx/"+res.payTx+"'>"+esc(res.payTx)+" ↗</a></td></tr>"+
       "<tr><th>blok</th><td>"+esc(res.blockNumber||"")+"</td></tr></table>";
     chat("🤖 MandatePay","✅ Dibayar <b>"+esc(selected.priceDisplay)+"</b> ke "+esc(selected.sellerAgent)+
@@ -411,15 +405,13 @@ $("btnRefresh").onclick=()=>refreshAll();
 
 async function loadBalances(){
   try{
-    const [hsk, usdt, usdc, allow] = await Promise.all([
+    const [hsk, usdt, allow] = await Promise.all([
       rpc("eth_getBalance",[AGENT,"latest"]),
-      ethCall(TEST_USDT, SEL.balanceOf+hexPadAddr(AGENT)),
-      ethCall(TEST_USDC, SEL.balanceOf+hexPadAddr(AGENT)),
-      ethCall(TEST_USDT, SEL.allowance+hexPadAddr(AGENT)+hexPadAddr(MANDATE_PAY)),
+      ethCall(USDT, SEL.balanceOf+hexPadAddr(AGENT)),
+      ethCall(USDT, SEL.allowance+hexPadAddr(AGENT)+hexPadAddr(MANDATE_PAY)),
     ]);
     $("balHsk").textContent=fmtHsk(BigInt(hsk).toString());
     $("balUsdt").textContent=fmt6(wU256(words(usdt)[0]));
-    $("balUsdc").textContent=fmt6(wU256(words(usdc)[0]));
     $("balAllow").textContent=fmt6(wU256(words(allow)[0]));
   }catch(e){ log("saldo gagal: "+e.message); }
 }
@@ -441,7 +433,7 @@ function mandateRowHtml(m){
   const exp = new Date(m.expiry*1000).toLocaleDateString();
   return "<tr><td class='mono'>"+m.mandateId.slice(0,10)+"…"+m.mandateId.slice(-6)+
     "<br><span class='mut'>"+esc(m.label||"")+"</span></td>"+
-    "<td class='mono'>"+short(m.payee)+"<br><span class='mut'>"+esc(m.token===TEST_USDT?"TEST USDT":"token")+"</span></td>"+
+    "<td class='mono'>"+short(m.payee)+"<br><span class='mut'>"+esc(m.token.toLowerCase()===USDT.toLowerCase()?"USDT":"token")+"</span></td>"+
     "<td>"+fmt6(m.maxPerTx)+" / tx</td>"+
     "<td>"+fmt6(m.spentToday)+" / "+fmt6(m.dailyCap)+" USDT hari ini ("+pct+"%)"+
     "<div class='bar'><i class='"+(pct>80?"hot":"")+"' style='width:"+pct+"%'></i></div></td>"+
@@ -451,7 +443,7 @@ function mandateRowHtml(m){
 async function refreshMandates(){
   const box=$("mandateList");
   try{
-    const rows=[await readMandateRow(KNOWN_MANDATE,"uji live 25 Nov 2026 (1 USDT → 0xCAFE)")];
+    const rows=[await readMandateRow(KNOWN_MANDATE,"demo mainnet 2 Des 2026 (1 USDT → 0xCAFE)")];
     if(apiOnline){
       try{
         const stored=await api("/mandates");
@@ -515,24 +507,22 @@ async function refreshReceipts(){
       note += "via Agent API (window 90k blok terakhir); ";
     }catch(e){ note += "fallback API gagal: "+e.message+"; "; }
   }
-  // (c) Fallback terakhir: receipt yang sudah diketahui, dibaca via getReceipt (eth_call).
+  // (c) Fallback terakhir: receipt demo mainnet, dibaca via getReceipt (eth_call).
   if(!rows.length){
     try{
-      rows = [await readKnownReceipt(KNOWN_RECEIPT_3, KNOWN_PAY_TX_3),
-              await readKnownReceipt(KNOWN_RECEIPT_2, KNOWN_PAY_TX_2),
-              await readKnownReceipt(KNOWN_RECEIPT, KNOWN_PAY_TX)];
+      rows = [await readKnownReceipt(KNOWN_RECEIPT, KNOWN_PAY_TX)];
       note += "menampilkan receipt terverifikasi via getReceipt (log query gagal).";
     }catch(e){ box.innerHTML="<p class='err'>Gagal baca receipt: "+esc(e.message)+"</p>"; return; }
   }
   rows.sort((a,b)=>b.timestamp-a.timestamp);
   const body = rows.map(r=>"<tr><td class='mono'>"+r.mandateId.slice(0,10)+"…"+r.mandateId.slice(-6)+"</td>"+
-    "<td>"+fmt6(r.amount)+" TEST USDT</td>"+
+    "<td>"+fmt6(r.amount)+" USDT</td>"+
     "<td>"+new Date(r.timestamp*1000).toLocaleString()+(r.blockNumber?"<br><span class='mut'>blok "+r.blockNumber+"</span>":"")+"</td>"+
     "<td><a target='_blank' rel='noopener' href='"+EXPLORER+"/tx/"+r.txHash+"'>"+short(r.txHash)+" ↗</a>"+
     (r.receiptId?"<br><span class='mut mono'>"+r.receiptId.slice(0,14)+"…</span>":"")+"</td></tr>").join("");
   box.innerHTML="<table><tr><th>mandateId</th><th>amount</th><th>waktu</th><th>tx</th></tr>"+body+"</table>"+
     (note?"<p class='mut'>"+esc(note)+"</p>":"")+
-    "<p class='mut'>Receipt 25 Nov (1 USDT): receiptId <span class='mono'>"+KNOWN_RECEIPT+"</span> — verifikasi via <span class='mono'>getReceipt</span> di kontrak.</p>";
+    "<p class='mut'>Receipt demo mainnet 2 Des 2026 (1 USDT): receiptId <span class='mono'>"+KNOWN_RECEIPT+"</span> — verifikasi via <span class='mono'>getReceipt</span> di kontrak.</p>";
   $("receiptStatus").textContent=rows.length+" receipt ditampilkan.";
 }
 
