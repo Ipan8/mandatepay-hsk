@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MandatePay — A2A Payment Agent · HSK Chain (mainnet)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1220'/%3E%3Ctext x='16' y='22' font-size='18' font-family='sans-serif' font-weight='bold' fill='%234cc2ff' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <style>
   :root{--bg:#0b0f14;--card:#121926;--card2:#0f1622;--line:#223047;--txt:#e8eef7;--mut:#93a4bd;
     --acc:#4cc2ff;--grn:#3ddc97;--amb:#ffb454;--red:#ff6b6b;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -184,6 +185,7 @@
    (agent/src/server.ts), which holds the agent key and signs EIP-712. */
 const RPC = "https://mainnet.hsk.xyz";
 const EXPLORER = "https://hsk.blockscout.com";
+const TESTNET_EXPLORER = "https://testnet-explorer.hskchain.net";
 const MANDATE_PAY = "0x80B416d32fD4A70161eeE887ac9bDAD43D93849b";
 const USDT = "0xF1B50eD67A9e2CC94Ad3c477779E2d4cBfFf9029";
 const AGENT = "0xa9cB01C54930511202fd75734bcdDe8FbE9B2453";
@@ -194,8 +196,6 @@ const KNOWN_PAY_TX = "0xb222c1d47e6e46cdd2a9845d1239ea1296cac8e511cb81104ddcf520
 const SEL = { balanceOf:"0x70a08231", allowance:"0xdd62ed3e", getMandate:"0xa32db67e",
   spentToday:"0xf7bd4d15", isActive:"0x7a0b3aa1", isNonceUsed:"0xd840c955",
   isCreateNonceUsed:"0x1dc26355", getReceipt:"0xfcecbb61" };
-const PAY_TOPIC = "0xa88a98f87b7ef3b8e16d17bda750abf438ee3189f109f6ecd7587be5b0d8cae7";
-const FROM_BLOCK = 30926000;
 
 const FALLBACK_OFFERS = [
   { id:"offer-market-research", sellerAgent:"hsk-research-agent", title:"HSK market research",
@@ -331,7 +331,7 @@ async function selectOffer(id){
   $("pvPayee").textContent=selected.payee;
   $("pvToken").textContent=selected.token+((selected.priceDisplay||"").includes("TEST")?" (TEST USDT)":" (USDT)");
   $("pvMax").textContent=selected.priceDisplay+" per transaction";
-  $("pvCap").textContent="5.00 USDT / day";
+  $("pvCap").textContent="5.00 "+((selected.priceDisplay||"").includes("TEST")?"TEST USDT":"USDT")+" / day";
   $("pvExpiry").textContent=new Date(expiry*1000).toLocaleString()+" (7 days)";
   $("pvNonce").textContent=String(nextCreateNonce);
   $("mandatePreview").style.display="block";
@@ -352,7 +352,7 @@ $("btnSign").onclick=async()=>{
     currentMandate=m;
     markSteps(3);
     chat("🤖 MandatePay","✅ Mandate signed + registered on-chain.<br>mandateId <span class='mono'>"+m.mandateId+
-      "</span><br>create tx <a target='_blank' rel='noopener' href='"+EXPLORER+"/tx/"+m.createTx+"'>"+short(m.createTx)+" ↗</a>");
+      "</span><br>create tx <a target='_blank' rel='noopener' href='"+(m.explorer||TESTNET_EXPLORER+"/tx/"+m.createTx)+"'>"+short(m.createTx)+" ↗</a>");
     $("flowStatus").textContent="Mandate active. Proceed to pay.";
     $("btnPay").disabled=false;
     log("mandate created: "+m.mandateId+" tx "+m.createTx);
@@ -375,7 +375,7 @@ $("btnPay").onclick=async()=>{
       body:JSON.stringify({mandateId:currentMandate.mandateId, amount:selected.price})});
     markSteps(4);
     const rc=res.receipt||{};
-    const payLink=(res.explorer||EXPLORER+"/tx/"+res.payTx);
+    const payLink=(res.explorer||TESTNET_EXPLORER+"/tx/"+res.payTx);
     $("receiptCard").innerHTML="<h3>🧾 Receipt</h3><table>"+
       "<tr><th>receiptId</th><td class='mono'>"+esc(res.receiptId||"—")+"</td></tr>"+
       "<tr><th>amount</th><td>"+fmt6(rc.amount||selected.price)+" TEST USDT</td></tr>"+
@@ -443,7 +443,7 @@ function mandateRowHtml(m){
     "<br><span class='mut'>"+esc(m.label||"")+"</span></td>"+
     "<td class='mono'>"+short(m.payee)+"<br><span class='mut'>"+esc(tokenLabel)+"</span></td>"+
     "<td>"+fmt6(m.maxPerTx)+" / tx</td>"+
-    "<td>"+fmt6(m.spentToday)+" / "+fmt6(m.dailyCap)+" USDT today ("+pct+"%)"+
+    "<td>"+fmt6(m.spentToday)+" / "+fmt6(m.dailyCap)+" "+tokenLabel+" today ("+pct+"%)"+
     "<div class='bar'><i class='"+(pct>80?"hot":"")+"' style='width:"+pct+"%'></i></div></td>"+
     "<td>"+status+"<br><span class='mut'>exp "+exp+"</span></td></tr>";
 }
@@ -472,15 +472,6 @@ async function refreshMandates(){
   }catch(e){ box.innerHTML="<p class='err'>Failed to read mandates: "+esc(e.message)+"</p>"; }
 }
 
-async function rpcRetry(method, params, tries=2){
-  let last;
-  for(let i=0;i<tries;i++){
-    try{ return await rpc(method, params); }
-    catch(e){ last=e; await new Promise(r=>setTimeout(r,500)); }
-  }
-  throw last;
-}
-
 async function readKnownReceipt(receiptId, txHash){
   const r = await ethCall(MANDATE_PAY, SEL.getReceipt+receiptId.slice(2));
   const w = words(r);
@@ -491,47 +482,38 @@ async function readKnownReceipt(receiptId, txHash){
 async function refreshReceipts(){
   const box=$("receiptList");
   let rows=[], note="";
-  try{
-    // (a) eth_getLogs chunked 90k blok, retry per chunk (egress kadang mereset koneksi).
-    const latest = parseInt(await rpcRetry("eth_blockNumber",[]),16);
-    let logs=[];
-    for(let from=FROM_BLOCK; from<=latest; from+=90000){
-      const to=Math.min(from+89999, latest);
-      try{
-        const chunk = await rpcRetry("eth_getLogs",[{address:MANDATE_PAY,
-          fromBlock:"0x"+from.toString(16), toBlock:"0x"+to.toString(16), topics:[PAY_TOPIC]}]);
-        logs = logs.concat(chunk);
-      }catch(e){ note += "chunk "+from+"–"+to+" failed ("+e.message+"); "; }
-    }
-    rows = logs.map(l=>{
-      const d=words(l.data);
-      return { mandateId:l.topics[1], payer:wAddr(l.topics[2]), payee:wAddr(l.topics[3]),
-        token:wAddr(d[0]), amount:wU256(d[1]), timestamp:Number(wU256(d[2])),
-        blockNumber:parseInt(l.blockNumber,16), txHash:l.transactionHash, via:"event" };
-    });
-  }catch(e){ note += "eth_getLogs failed: "+e.message+"; "; }
-  // (b) Fallback via Agent API (server-side, tanpa CORS browser) — window 90k blok terakhir.
-  if(!rows.length && apiOnline){
+  // (a) Receipts via Agent API (server-side Blockscout read, no browser CORS).
+  // Testnet PaymentExecuted events, last 90k-block window. The direct browser
+  // eth_getLogs to mainnet.hsk.xyz used to live here; it failed in the browser
+  // (chunk errors) and is gone — the API is the only log source now.
+  if(apiOnline){
     try{
-      const latest = parseInt(await rpc("eth_blockNumber",[]),16);
-      const evts = await api("/receipts?fromBlock="+(latest-90000));
+      let fromBlock=null;
+      try{ const latest=parseInt(await rpc("eth_blockNumber",[]),16); fromBlock=latest-90000; }
+      catch(e){ log("blockNumber read failed, using API default window ("+e.message+")"); }
+      const evts = await api("/receipts"+(fromBlock!==null?"?fromBlock="+fromBlock:""));
       rows = evts.map(ev=>({ mandateId:ev.mandateId, payer:ev.payer, payee:ev.payee,
         token:ev.token, amount:ev.amount, timestamp:Number(ev.timestamp),
         blockNumber:Number(ev.blockNumber), txHash:ev.txHash, via:"api" }));
       note += "via Agent API (last 90k-block window); ";
-    }catch(e){ note += "API fallback failed: "+e.message+"; "; }
+    }catch(e){ log("receipts API failed: "+e.message); }
   }
-  // (c) Fallback terakhir: receipt demo mainnet, dibaca via getReceipt (eth_call).
+  // (b) Mainnet demo receipt, read via getReceipt (eth_call) — always shown
+  // when available, alongside the testnet rows above.
+  try{
+    const known = await readKnownReceipt(KNOWN_RECEIPT, KNOWN_PAY_TX);
+    if(known.amount!=="0" && !rows.some(r=>r.txHash && r.txHash.toLowerCase()===KNOWN_PAY_TX.toLowerCase())){
+      rows.push(known);
+      note += "mainnet demo receipt verified via getReceipt; ";
+    }
+  }catch(e){ log("known receipt read failed: "+e.message); }
   if(!rows.length){
-    try{
-      rows = [await readKnownReceipt(KNOWN_RECEIPT, KNOWN_PAY_TX)];
-      note += "showing the verified receipt via getReceipt (log query failed).";
-    }catch(e){ box.innerHTML="<p class='err'>Failed to read receipts: "+esc(e.message)+"</p>"; return; }
+    box.innerHTML="<p class='err'>Failed to read receipts: Agent API unreachable and mainnet receipt unavailable.</p>"; return;
   }
   rows.sort((a,b)=>b.timestamp-a.timestamp);
   const body = rows.map(r=>{
     // Baris via API = receipt TESTNET: link ke testnet explorer + label TEST USDT.
-    // Baris event/getReceipt = MAINNET: link ke Blockscout mainnet.
+    // Baris getReceipt = MAINNET: link ke Blockscout mainnet.
     const txLink = r.via==="api"
       ? "https://testnet-explorer.hskchain.net/tx/"+r.txHash
       : EXPLORER+"/tx/"+r.txHash;
