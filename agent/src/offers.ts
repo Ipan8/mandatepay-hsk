@@ -27,8 +27,8 @@ export const DEMO_OFFERS: Offer[] = [
   {
     id: "offer-market-research",
     sellerAgent: "hsk-research-agent",
-    title: "Riset pasar HSK",
-    description: "Ringkasan pasar HSK Chain: TVL, pool HSKSwap, dan aktivitas chain 24 jam.",
+    title: "HSK market research",
+    description: "HSK Chain market summary: TVL, HSKSwap pools, and 24h chain activity.",
     price: "1000000",
     priceDisplay: "1.00 TEST USDT",
     token: TEST_USDT,
@@ -38,8 +38,8 @@ export const DEMO_OFFERS: Offer[] = [
   {
     id: "offer-doc-summary",
     sellerAgent: "hsk-docs-agent",
-    title: "Ringkasan dokumen",
-    description: "Ringkasan 1 dokumen (maks 10 halaman) menjadi poin-poin kunci Bahasa Indonesia.",
+    title: "Document summary",
+    description: "Summary of 1 document (max 10 pages) as key bullet points in English.",
     price: "500000",
     priceDisplay: "0.50 TEST USDT",
     token: TEST_USDT,
@@ -49,8 +49,8 @@ export const DEMO_OFFERS: Offer[] = [
   {
     id: "offer-price-monitor",
     sellerAgent: "hsk-price-agent",
-    title: "Monitoring harga",
-    description: "Monitoring harga HSK/USDT 24 jam dengan alert jika bergerak >5%.",
+    title: "Price monitoring",
+    description: "24h HSK/USDT price monitoring with alerts on moves over 5%.",
     price: "2000000",
     priceDisplay: "2.00 TEST USDT",
     token: TEST_USDT,
@@ -67,9 +67,15 @@ export function listOffers(): Offer[] {
     cache = JSON.parse(readFileSync(OFFERS_FILE, "utf8")) as Offer[];
     return cache;
   }
-  mkdirSync(DATA_DIR, { recursive: true });
   cache = DEMO_OFFERS;
-  writeFileSync(OFFERS_FILE, JSON.stringify(cache, null, 2));
+  // Best-effort persistence only (serverless FS is ephemeral/read-only —
+  // never fail the request if the write is impossible).
+  try {
+    mkdirSync(DATA_DIR, { recursive: true });
+    writeFileSync(OFFERS_FILE, JSON.stringify(cache, null, 2));
+  } catch {
+    /* ignore — in-memory offers are the source of truth here */
+  }
   return cache;
 }
 
